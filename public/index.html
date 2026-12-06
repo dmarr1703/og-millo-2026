@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Millo — Premium Marketplace</title>
+<meta name="description" content="Millo is a curated marketplace for premium products from verified independent sellers."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700;800&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css" rel="stylesheet"/>
+<link rel="stylesheet" href="/styles.css"/>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23d4af37'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='20' font-weight='700' text-anchor='middle' fill='%230a0a0c'%3EM%3C/text%3E%3C/svg%3E"/>
+</head>
+<body>
+
+<!-- ══════════════════════════════════ HEADER ══════════════════════════════ -->
+<header class="site-header">
+  <div class="container">
+    <div class="brand" onclick="App.go('shop')">
+      <i class="fas fa-gem"></i><span class="gradient-gold">Millo</span>
+    </div>
+
+    <nav class="header-nav" id="header-nav">
+      <a data-nav="shop" class="active" onclick="App.go('shop')"><i class="fas fa-store"></i>Shop</a>
+      <a data-nav="orders" onclick="App.go('orders')"><i class="fas fa-receipt"></i>My Orders</a>
+      <a data-nav="seller" onclick="App.go('seller')"><i class="fas fa-tags"></i>Sell</a>
+    </nav>
+
+    <div class="header-spacer"></div>
+
+    <div class="header-actions">
+      <button class="icon-btn header-burger" onclick="App.toggleMobileNav()" aria-label="Menu">
+        <i class="fas fa-bars"></i>
+      </button>
+
+      <button class="icon-btn" onclick="App.openCart()" aria-label="Cart">
+        <i class="fas fa-shopping-bag"></i>
+        <span class="count zero" id="cart-count">0</span>
+      </button>
+
+      <div id="auth-area"></div>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-nav" id="mobile-nav">
+  <a onclick="App.go('shop');App.toggleMobileNav()"><i class="fas fa-store"></i> Shop</a>
+  <a onclick="App.go('orders');App.toggleMobileNav()"><i class="fas fa-receipt"></i> My Orders</a>
+  <a onclick="App.go('seller');App.toggleMobileNav()"><i class="fas fa-tags"></i> Sell on Millo</a>
+</div>
+
+<div id="toasts"></div>
+
+<!-- ═══════════════════════════════════ MAIN ═══════════════════════════════ -->
+<main>
+
+  <!-- ───────────────────────────── SHOP ───────────────────────────── -->
+  <section class="page active" id="page-shop">
+    <div class="hero">
+      <div class="container hero-inner">
+        <div>
+          <div class="pill active" style="display:inline-flex;margin-bottom:20px;cursor:default;">
+            <i class="fas fa-sparkles" style="margin-right:6px;"></i>Curated by humans, not algorithms
+          </div>
+          <h1>Premium finds from<br/><span class="gradient-gold">independent makers</span></h1>
+          <p class="lede">A marketplace where every product is vetted, every seller is verified, and checkout is secured by Stripe. Discover pieces worth keeping.</p>
+          <div class="hero-actions">
+            <button class="btn" onclick="App.scrollToProducts()"><i class="fas fa-shopping-bag"></i>Browse the shop</button>
+            <button class="btn btn-outline" onclick="App.go('seller')"><i class="fas fa-tags"></i>Sell on Millo</button>
+          </div>
+          <div class="hero-trust" id="hero-trust"></div>
+        </div>
+        <div class="hero-visual">
+          <div class="tile" id="hero-main"></div>
+          <div class="tile small" id="hero-side"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container" style="padding-top:34px;" id="products-anchor">
+      <div class="category-pills" id="category-pills"></div>
+
+      <div class="shop-toolbar">
+        <div class="shop-search">
+          <i class="fas fa-search"></i>
+          <input type="search" id="shop-search" placeholder="Search products, brands, sellers…" oninput="App.debouncedFilter()" autocomplete="off"/>
+        </div>
+        <select id="shop-sort" onchange="App.loadProducts()">
+          <option value="default">Featured</option>
+          <option value="newest">Newest</option>
+          <option value="price-low">Price: low → high</option>
+          <option value="price-high">Price: high → low</option>
+          <option value="rating">Top rated</option>
+        </select>
+        <button class="btn btn-ghost btn-sm" onclick="App.resetFilters()"><i class="fas fa-rotate-left"></i>Reset</button>
+      </div>
+
+      <div class="row between mb-16">
+        <span class="mini-muted" id="result-count">Loading products…</span>
+      </div>
+
+      <div class="product-grid" id="product-grid"></div>
+    </div>
+
+    <footer class="site-footer">
+      <div class="container">
+        <span>© <span id="footer-year"></span> Millo Marketplace — a demo storefront built to be real.</span>
+        <span class="row" style="gap:18px;">
+          <a onclick="App.go('shop')">Shop</a>
+          <a onclick="App.go('seller')">Sell</a>
+          <a onclick="App.openAuth('login')">Sign in</a>
+        </span>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ───────────────────────── PRODUCT DETAIL ─────────────────────── -->
+  <section class="page" id="page-product">
+    <div class="container" style="padding-top:30px;padding-bottom:50px;">
+      <div class="back-link" onclick="App.go('shop')"><i class="fas fa-arrow-left"></i> Back to shop</div>
+      <div id="product-detail"></div>
+    </div>
+  </section>
+
+  <!-- ──────────────────────────── MY ORDERS ───────────────────────── -->
+  <section class="page" id="page-orders">
+    <div class="container" style="padding-top:34px;padding-bottom:50px;">
+      <div class="section-head">
+        <div>
+          <h1>My Orders</h1>
+          <p>Track every purchase and its delivery status.</p>
+        </div>
+      </div>
+      <div id="orders-list"></div>
+    </div>
+  </section>
+
+  <!-- ─────────────────────── SELLER DASHBOARD ─────────────────────── -->
+  <section class="page" id="page-seller">
+    <div id="seller-root"></div>
+  </section>
+
+  <!-- ──────────────────────── OWNER DASHBOARD ─────────────────────── -->
+  <section class="page" id="page-owner">
+    <div class="dash" id="owner-root"></div>
+  </section>
+
+</main>
+
+<!-- ══════════════════════════════════ MODALS ══════════════════════════════ -->
+
+<!-- Auth modal -->
+<div class="modal" id="modal-auth">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <div class="modal-head">
+      <div>
+        <h3 id="auth-title">Welcome to Millo</h3>
+        <p>Sign in or create an account to shop and sell.</p>
+      </div>
+      <button class="modal-close" onclick="App.closeModal('modal-auth')" aria-label="Close"><i class="fas fa-times"></i></button>
+    </div>
+
+    <div class="auth-tabs">
+      <button id="tab-login" class="active" onclick="App.setAuthTab('login')">Sign in</button>
+      <button id="tab-register" onclick="App.setAuthTab('register')">Create account</button>
+    </div>
+
+    <div class="form-alert" id="auth-alert"></div>
+
+    <!-- Login -->
+    <form id="form-login" onsubmit="App.submitLogin(event)">
+      <div class="field">
+        <label for="login-email">Email address</label>
+        <input type="email" id="login-email" placeholder="you@example.com" required autocomplete="email"/>
+      </div>
+      <div class="field">
+        <label for="login-password">Password</label>
+        <input type="password" id="login-password" placeholder="Your password" required autocomplete="current-password"/>
+      </div>
+      <button class="btn btn-block" type="submit" id="login-btn"><i class="fas fa-sign-in-alt"></i>Sign in</button>
+    </form>
+
+    <!-- Register -->
+    <form id="form-register" class="hidden" onsubmit="App.submitRegister(event)">
+      <div class="type-select" id="type-select">
+        <div class="type-option selected" data-type="customer" onclick="App.selectAccountType('customer')">
+          <i class="fas fa-shopping-bag"></i><b>I'm shopping</b><small>Buy products</small>
+        </div>
+        <div class="type-option" data-type="seller" onclick="App.selectAccountType('seller')">
+          <i class="fas fa-tags"></i><b>I'm selling</b><small>List products</small>
+        </div>
+      </div>
+      <div class="field">
+        <label for="reg-name">Full name</label>
+        <input type="text" id="reg-name" placeholder="Jane Doe" required autocomplete="name"/>
+      </div>
+      <div class="field hidden" id="reg-business-field">
+        <label for="reg-business">Business name</label>
+        <input type="text" id="reg-business" placeholder="Your store name"/>
+        <div class="hint">Seller accounts are reviewed before listings go live.</div>
+      </div>
+      <div class="field">
+        <label for="reg-email">Email address</label>
+        <input type="email" id="reg-email" placeholder="you@example.com" required autocomplete="email"/>
+      </div>
+      <div class="field">
+        <label for="reg-password">Password</label>
+        <input type="password" id="reg-password" placeholder="At least 8 characters" required minlength="8" autocomplete="new-password"/>
+      </div>
+      <label class="check" style="margin-bottom:16px;">
+        <input type="checkbox" id="reg-terms" required/>
+        <span>I agree to the Millo terms of service and privacy policy.</span>
+      </label>
+      <button class="btn btn-block" type="submit" id="register-btn"><i class="fas fa-user-plus"></i>Create account</button>
+    </form>
+
+    <div class="demo-logins">
+      <h4><i class="fas fa-flask"></i> Demo accounts — one click</h4>
+      <div id="demo-logins-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Cart drawer (rendered as modal-style panel) -->
+<div class="modal" id="modal-cart">
+  <div class="modal-card wide" role="dialog" aria-modal="true" aria-labelledby="cart-title">
+    <div class="modal-head">
+      <div>
+        <h3 id="cart-title">Your Cart</h3>
+        <p id="cart-subtitle">Review your items before checkout.</p>
+      </div>
+      <button class="modal-close" onclick="App.closeModal('modal-cart')" aria-label="Close"><i class="fas fa-times"></i></button>
+    </div>
+    <div id="cart-body"></div>
+  </div>
+</div>
+
+<!-- Checkout modal -->
+<div class="modal" id="modal-checkout">
+  <div class="modal-card wide" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
+    <div class="modal-head">
+      <div>
+        <h3 id="checkout-title">Checkout</h3>
+        <p id="checkout-subtitle">Secure payment powered by Stripe.</p>
+      </div>
+      <button class="modal-close" onclick="App.closeModal('modal-checkout')" aria-label="Close"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="steps">
+      <div class="step active" id="co-step-1"></div>
+      <div class="step" id="co-step-2"></div>
+      <div class="step" id="co-step-3"></div>
+    </div>
+    <div id="checkout-body"></div>
+  </div>
+</div>
+
+<!-- Add / edit product modal -->
+<div class="modal" id="modal-product">
+  <div class="modal-card wide" role="dialog" aria-modal="true" aria-labelledby="product-modal-title">
+    <div class="modal-head">
+      <div>
+        <h3 id="product-modal-title">List a new product</h3>
+        <p id="product-modal-subtitle"></p>
+      </div>
+      <button class="modal-close" onclick="App.closeModal('modal-product')" aria-label="Close"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="form-alert" id="product-alert"></div>
+    <form id="form-product" onsubmit="App.submitProduct(event)">
+      <input type="hidden" id="product-id"/>
+      <div class="form-grid">
+        <div class="field span-2">
+          <label for="p-name">Product name</label>
+          <input type="text" id="p-name" placeholder="e.g. Aurum Studio Headphones" required maxlength="120"/>
+        </div>
+        <div class="field">
+          <label for="p-category">Category</label>
+          <select id="p-category" required></select>
+        </div>
+        <div class="field">
+          <label for="p-price">Price (<span id="p-currency">CAD</span>)</label>
+          <input type="number" id="p-price" step="0.01" min="0.01" placeholder="129.00" required/>
+        </div>
+        <div class="field">
+          <label for="p-stock">Stock quantity</label>
+          <input type="number" id="p-stock" min="0" step="1" placeholder="50" required/>
+        </div>
+        <div class="field">
+          <label for="p-image">Image URL</label>
+          <input type="url" id="p-image" placeholder="https://…"/>
+        </div>
+        <div class="field span-2">
+          <label for="p-description">Description</label>
+          <textarea id="p-description" rows="4" placeholder="What makes this product special?" required maxlength="2000"></textarea>
+        </div>
+      </div>
+      <div class="pay-note" id="listing-fee-note"></div>
+      <div class="row" style="gap:10px;">
+        <button type="submit" class="btn" id="product-submit-btn"><i class="fas fa-plus"></i>Publish listing</button>
+        <button type="button" class="btn btn-ghost" onclick="App.closeModal('modal-product')">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Review modal -->
+<div class="modal" id="modal-review">
+  <div class="modal-card narrow" role="dialog" aria-modal="true" aria-labelledby="review-title">
+    <div class="modal-head">
+      <div><h3 id="review-title">Write a review</h3></div>
+      <button class="modal-close" onclick="App.closeModal('modal-review')" aria-label="Close"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="form-alert" id="review-alert"></div>
+    <div class="field">
+      <label>Your rating</label>
+      <div class="rating-input" id="rating-input">
+        <i class="far fa-star" data-star="1" onclick="App.setRating(1)"></i>
+        <i class="far fa-star" data-star="2" onclick="App.setRating(2)"></i>
+        <i class="far fa-star" data-star="3" onclick="App.setRating(3)"></i>
+        <i class="far fa-star" data-star="4" onclick="App.setRating(4)"></i>
+        <i class="far fa-star" data-star="5" onclick="App.setRating(5)"></i>
+      </div>
+    </div>
+    <div class="field">
+      <label for="review-comment">Your review</label>
+      <textarea id="review-comment" rows="4" placeholder="How is the product?" maxlength="600"></textarea>
+    </div>
+    <button class="btn btn-block" onclick="App.submitReview()"><i class="fas fa-paper-plane"></i>Submit review</button>
+  </div>
+</div>
+
+<!-- Confirm modal -->
+<div class="modal" id="modal-confirm">
+  <div class="modal-card narrow" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div style="text-align:center;">
+      <div style="font-size:2.4rem;margin-bottom:12px;" id="confirm-icon">⚠️</div>
+      <h3 id="confirm-title" style="font-family:'Playfair Display',serif;font-size:1.3rem;margin-bottom:8px;">Are you sure?</h3>
+      <p id="confirm-message" class="muted" style="font-size:0.88rem;margin-bottom:22px;">This action cannot be undone.</p>
+      <div class="row" style="gap:10px;">
+        <button class="btn btn-ghost btn-block" onclick="App.closeModal('modal-confirm')">Cancel</button>
+        <button class="btn btn-danger btn-block" id="confirm-ok" onclick="App.confirmOk()">Confirm</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>

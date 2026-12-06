@@ -1,19 +1,20 @@
 {
   "name": "millo-marketplace",
-  "version": "1.0.0",
-  "description": "Millo Marketplace — Stripe Checkout integration for $25 CAD product listing fee",
+  "version": "2.0.0",
+  "description": "Millo — a full-stack marketplace with real accounts, orders, reviews, seller + owner dashboards, and Stripe payments (with a demo fallback).",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
-    "test": "echo \"No tests specified\" && exit 0"
+    "reset": "node -e \"require('fs').rmSync('data/db.json',{force:true});console.log('data/db.json removed — reseeds on next start')\"",
+    "test": "node --check server.js && node --check lib/api.js && node --check lib/auth.js && node --check lib/store.js && node --check lib/payments.js && node --check lib/seed.js && node --check public/app.js && echo 'syntax OK'"
   },
-  "keywords": ["stripe", "checkout", "marketplace", "listings"],
+  "keywords": ["stripe", "marketplace", "ecommerce", "listings", "express"],
   "author": "",
   "license": "ISC",
+  "engines": { "node": ">=18" },
   "dependencies": {
-    "body-parser": "^2.2.2",
-    "cors": "^2.8.6",
+    "compression": "^1.8.2",
     "dotenv": "^17.4.1",
     "express": "^5.2.1",
     "stripe": "^22.0.0"
